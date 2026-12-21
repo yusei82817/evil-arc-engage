@@ -2,6 +2,28 @@
 
 外部ライブラリ・CDN・npm・外部コンパイラ・外部ランタイムを使用しない、HTML/CSS/JavaScript/WebAssemblyによるブラウザー内開発環境。
 
+## 独自ブラウザーエンジン
+
+`browser.html`からEAE Browser Engineの初期実装を起動できます。既存のChromium/Blink・WebKit・Gecko・WebViewにはページ描画を委任せず、独自HTML tokenizer/parser、独自DOM、CSS tokenizer/parser、スタイル計算、レイアウト、Canvas描画を通して表示します。
+
+### 初期実装モジュール
+
+- `engine/core.js`: モジュール登録、共通エラー、処理上限
+- `engine/url.js`: URLの基本解析と相対URL解決
+- `engine/dom.js`: 独自Node / Element / Text / Document
+- `engine/html_tokenizer.js` / `engine/html_parser.js`: HTMLトークン化とDOM構築
+- `engine/css_tokenizer.js` / `engine/css_parser.js`: CSSトークン化とルール解析
+- `engine/selectors.js` / `engine/style.js`: 初期CSSセレクター照合とスタイル計算
+- `engine/layout.js`: 初期ブロックレイアウトとテキスト折り返し
+- `engine/paint.js`: Canvas 2Dへの独自描画
+- `engine/network.js` / `engine/resource_loader.js`: HTTP(S)取得とスタイルシート収集
+- `engine/navigation.js`: HTML→DOM→CSS→Layout→Paintのナビゲーションパイプライン
+- `engine/events.js` / `engine/serializer.js` / `engine/diagnostics.js`: イベント基盤、DOMシリアライズ、診断情報
+
+### 現在の制限
+
+これはブラウザーエンジンの**最初の基礎段階**です。CSSセレクター・レイアウト・HTMLエラー回復は限定的で、JavaScript VM、DOM Web API、フォーム操作、画像デコード、フォント、動画、MSE、WebSocket、Cookie、TLSの独自実装などは未完成です。ネットワーク転送にはブラウザーが提供するFetch APIを使用しており、独自HTTP/TLSスタックではありません。一般サイトやYouTubeとの互換性はまだありません。
+
 ## 言語実行状況
 
 | 言語 | 実行基盤 | 現在の対応範囲 |

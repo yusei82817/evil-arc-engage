@@ -1,0 +1,1 @@
+(function(g){'use strict';const E=g.EAEEngine;function create(invoke){let count=0;return{setTimeout:(fn,delay=0)=>{if(++count>1000)throw E.error('JS_TIMER_LIMIT','Timer limit exceeded');return g.setTimeout(()=>{try{invoke(fn,[]);}catch(e){E.diagnostics.error(e.message);}},Math.max(0,Math.min(Number(delay)||0,60000)));}};}E.register('jsTimers',{create});})(window);

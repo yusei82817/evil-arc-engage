@@ -1,0 +1,1 @@
+(function(g){'use strict';const E=g.EAEEngine;function create(base){return Object.freeze({resolve:ref=>E.require('url').resolve(String(ref),base),parse:ref=>E.require('url').parse(String(ref),base)});}E.register('jsURL',{create});})(window);

@@ -75,3 +75,23 @@ C/C++/C#/Python/Rustは、ブラウザー内に実装した独自インタプリ
 ## 起動
 
 GitHub PagesなどHTTP(S)で配信してください。file://直開きではWASMのfetchが失敗する場合があります。
+
+
+## External navigation and CORS
+
+The browser UI is currently hosted as a web application (for example, on GitHub Pages). Its JavaScript executes inside the user's existing browser, so direct cross-origin `fetch()` requests remain subject to that browser's CORS enforcement. A web page cannot disable or override this enforcement.
+
+EAE therefore separates top-level navigation transport from page-script Fetch. External document navigation uses an explicitly configured EAE relay; page-script Fetch must receive its own same-origin/CORS implementation and must not inherit navigation privileges.
+
+### Configure the optional relay
+
+1. Deploy `network-proxy/worker.js` as a Cloudflare Worker under an account you control.
+2. Set Worker environment variable `APP_ORIGIN` to the exact deployed EAE origin (for example, your GitHub Pages origin).
+3. Set `ALLOWED_HOSTS` to a comma-separated list of exact hostnames you intentionally permit. The relay rejects unlisted hosts and redirects outside that allowlist.
+4. In `engine/network_config.js`, set `relayEndpoint` to the deployed Worker URL.
+
+The relay is intentionally GET-only, omits credentials and cookies, limits responses to 2 MiB and text document types, and does not provide arbitrary open-proxy access. It is a development bridge, not a way to defeat a site's access controls. Do not add hosts whose terms or policies prohibit automated retrieval.
+
+Until a relay is configured, external navigation reports `NETWORK_RELAY_REQUIRED` instead of failing with a vague CORS error. The internal `eae://welcome` page remains available.
+
+This does not make the current GitHub Pages build a standalone system browser. A true independent browser application needs a native/network host outside the page sandbox; browser-page JavaScript alone cannot acquire that privilege.

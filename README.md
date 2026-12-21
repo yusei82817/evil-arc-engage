@@ -1,25 +1,42 @@
 # EVIL ARC ENGAGE
 
-外部ライブラリ・CDN・npm・外部ランタイムを使用しない、HTML/CSS/JavaScript/WebAssemblyによる独自開発プレイグラウンド。
+外部ライブラリ・CDN・npm・外部コンパイラ・外部ランタイムを使用しない、HTML/CSS/JavaScript/WebAssemblyによるブラウザー内開発環境。
 
-## アーキテクチャ
-- `index.html` / `style.css`: IDE UI
-- `action.js`: UIイベント
-- `function.js`: エディタ・プレビュー・実行制御
-- `script.js`: 起動シーケンス
-- `lexer.js`: 字句解析（行・列情報つき）
-- `parser.js`: 再帰下降式パーサー
-- `bytecode.js`: EAE ASTからスタック型バイトコードへ変換
-- `memory.js`: 上限付きオペランドスタック・変数メモリ
-- `vm.js`: 命令フェッチ・デコード・実行
-- `debugger.js`: ステップ実行・ブレークポイント・トレース
-- `compiler.js`: コンパイラ統合窓口
-- `runtime.js`: VMとデバッガの統合窓口
-- `wasm_loader.js`: WebAssemblyロード・実行
-- `core/eae_core.wasm`: 算術演算コア
+## 多言語化アーキテクチャ
+
+- `language_registry.js`: 言語一覧、拡張子、対応状況
+- `language_host.js`: 言語フロントエンドの登録・実行窓口
+- `language_frontends.js`: 仮想Bash / Shellの初期コマンド処理系
+- `virtual_fs.js`: ブラウザー内メモリ上の仮想ファイルシステム
+- `wasm_loader.js`: WebAssemblyモジュールのロード
+- `core/eae_core.wasm`: EAE算術演算コア
+
+## 言語対応状況
+
+| 言語 | 状態 | 備考 |
+|---|---|---|
+| EAE | 実装済み | 独自バイトコードコンパイラとVM |
+| Bash | 初期実装 | 仮想コマンドのサブセット |
+| Shell | 初期実装 | 仮想コマンドのサブセット |
+| C | 未実装 | CフロントエンドとWASMコード生成が必要 |
+| C++ | 未実装 | C++フロントエンドとWASMコード生成が必要 |
+| C# | 未実装 | C#処理系と.NET互換ランタイム相当が必要 |
+| Python | 未実装 | Python構文解析器と実行VMが必要 |
+| Rust | 未実装 | RustフロントエンドとWASMコード生成が必要 |
+
+「未実装」の言語は選択できますが、実行時に未実装であることを明示します。言語名だけを並べて対応済みと偽装することはしません。
+
+## 仮想シェル
+
+Bash / Shellモードで利用できるコマンド:
+- `echo`, `printf`, `pwd`, `ls`, `cat`
+- `touch`, `write`, `rm`, `cd`, `help`
+
+これらはEAE内の仮想ファイルシステムだけを操作します。ホストOSのコマンド実行、実ファイルアクセス、任意プロセス起動は行いません。
 
 ## EAEサンプル
-```
+
+```eae
 let width = 12
 let height = 8
 let area = width * height
@@ -27,16 +44,14 @@ print(area)
 print((area + 4) / 2)
 ```
 
-対応: 整数、変数宣言、代入、print、単項 +/−、四則演算、剰余、括弧、行コメント。演算優先順位を解析し、スタック型バイトコードに変換してVMで実行します。四則演算と剰余の実計算はWASMコアに委譲します。
+## セキュリティと制約
 
-## デバッグ
-「1ステップ」ボタンでVMを1命令ずつ進められます。コンソールにPC・命令番号・スタック使用量を表示します。
-
-## WASMモジュール
-起動時に自作WASMコアを読み込みます。下部のファイル入力から別のWASMモジュールをロードし、エクスポートを確認できます。現時点では汎用ABIアダプターや任意言語ランタイムは未実装です。
+- 外部ライブラリ・CDN・npm・外部コンパイラを使用しません。
+- 仮想シェルはホストOSへアクセスしません。
+- ファイルシステムはページ内メモリ上の仮想領域です。
+- WebAssemblyのロードは行いますが、現時点でC/C++/C#/Python/Rustの標準処理系を同梱したわけではありません。
+- Bash / Shellは完全なPOSIX互換ではなく、安全な仮想コマンドの初期サブセットです。
 
 ## 起動
-GitHub PagesなどHTTP(S)で配信してください。file://直開きではWASMのfetchが失敗する場合があります。
 
-## 実装境界
-現段階でWASMが担当するのは算術演算コアです。字句解析・構文解析・バイトコード生成・VM制御はJavaScript実装です。次段階ではWASM内部へVM実行ループとメモリ管理を移し、独自ABI、モジュール検証、言語フロントエンド拡張を進めます。C/Rust/Python/C#の標準ランタイムを内蔵したわけではありません。
+GitHub PagesなどHTTP(S)で配信してください。file://直開きではWASMのfetchが失敗する場合があります。

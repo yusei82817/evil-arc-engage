@@ -17,13 +17,17 @@
 - `engine/layout.js`: 初期ブロックレイアウトとテキスト折り返し
 - `engine/paint.js`: Canvas 2Dへの独自描画
 - `engine/network.js` / `engine/resource_loader.js`: HTTP(S)取得、応答サイズ制限、スタイルシート収集
-- `engine/js/script_loader.js`: 外部スクリプト取得と失敗時のスキップ処理
+- `engine/js/`: 自作JavaScript tokenizer/parser/interpreter、隔離Realm、限定DOM/Console API、実行制限、classic script loader
 - `engine/navigation.js`: HTML→DOM→CSS→Layout→Paintのナビゲーションパイプライン
 - `engine/events.js` / `engine/serializer.js` / `engine/diagnostics.js`: イベント基盤、DOMシリアライズ、診断情報
 
+### JavaScriptエンジン
+
+`engine/js/`には独自トークナイザー、構文解析器、字句環境、インタプリタ、隔離Realm、限定DOM/Console API、スクリプトローダーを実装しています。`let` / `const` / `var`、基本式、配列、関数宣言、return、if / else / while、プロパティアクセス、classic scriptの順次実行に対応する初期サブセットです。完全なECMAScript互換ではなく、モジュール、async/await、Promise、クラス、オブジェクトリテラル、完全なイベントループなどは未対応です。起動時に基本構文の自己テストを実行します。
+
 ### 現在の制限
 
-これはブラウザーエンジンの**最初の基礎段階**です。CSSセレクター・レイアウト・HTMLエラー回復は限定的で、JavaScript VM、DOM Web API、フォーム操作、画像デコード、フォント、動画、MSE、WebSocket、Cookie、TLSの独自実装などは未完成です。ネットワーク転送にはブラウザーが提供するFetch APIを使用しており、独自HTTP/TLSスタックではありません。HTTP(S)のページ取得は可能ですが、ブラウザーの同一オリジンポリシー/CORSにより、接続先サーバーが許可しないクロスオリジン取得は失敗します。これはクライアント側JavaScriptだけでは安全に回避できません。また、HTML/CSS/JavaScriptの対応範囲、画像デコード、フォーム、動画、認証、Cookieなどが未完成のため、一般サイトやYouTubeとの互換性はまだありません。現在の文書サイズ上限は2 MBです。
+これはブラウザーエンジンの**最初の基礎段階**です。CSSセレクター・レイアウト・HTMLエラー回復は限定的で、完全なECMAScript実装、完全なDOM Web API、フォーム操作、画像デコード、フォント、動画、MSE、WebSocket、Cookie、TLSの独自実装などは未完成です。ネットワーク転送にはブラウザーが提供するFetch APIを使用しており、独自HTTP/TLSスタックではありません。HTTP(S)のページ取得は可能ですが、ブラウザーの同一オリジンポリシー/CORSにより、接続先サーバーが許可しないクロスオリジン取得は失敗します。これはクライアント側JavaScriptだけでは安全に回避できません。また、HTML/CSS/JavaScriptの対応範囲、画像デコード、フォーム、動画、認証、Cookieなどが未完成のため、一般サイトやYouTubeとの互換性はまだありません。現在の文書サイズ上限は2 MBです。
 
 ## 言語実行状況
 

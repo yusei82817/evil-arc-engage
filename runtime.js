@@ -1,1 +1,6 @@
-/* EAE source interpreter; every binary arithmetic operation enters WASM. */(function(g){"use strict";function run(code,write){let vars=Object.create(null),last=0;function ev(n){if(n.kind==="number")return n.value|0;if(n.kind==="variable"){if(!(n.name in vars))throw ReferenceError("Undefined variable: "+n.name);return vars[n.name];}if(n.kind==="unary"){let v=ev(n.value);return n.op==="-"?EAEWasm.execute(2,0,v):v;}if(n.kind==="binary"){let a=ev(n.left),b=ev(n.right),op={"+":1,"-":2,"*":3,"/":4,"%":5}[n.op];if((op===4||op===5)&&b===0)throw RangeError("Division by zero");return EAEWasm.execute(op,a,b);}throw Error("Unknown expression node");}for(let x of code){let v=ev(x.tree);last=v;if(x.kind==="declare"||x.kind==="assign")vars[x.name]=v;else if(x.kind==="print")write(String(v));}return{value:last,variables:vars};}g.EAERuntime={run};})(window);
+/* Runtime facade for regular execution and debugger sessions. */
+(function(g){"use strict";
+function create(program,options={}){const vm=g.EAEVM.create(program,options);const debug=g.EAEDebugger.create(vm,options);return{vm,debug};}
+function run(program,write){const session=create(program,{write});return session.vm.run();}
+g.EAERuntime={create,run};
+})(window);

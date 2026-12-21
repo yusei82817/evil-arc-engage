@@ -6,6 +6,7 @@ function cors(origin, allowed) {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Expose-Headers": "X-EAE-Redirect",
     "Vary": "Origin"
   } : {};
 }

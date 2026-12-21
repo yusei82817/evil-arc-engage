@@ -18,7 +18,7 @@
 - `engine/paint.js`: Canvas 2Dへの独自描画
 - `engine/network.js` / `engine/resource_loader.js`: HTTP(S)取得、応答サイズ制限、スタイルシート収集
 - `engine/js/`: 自作JavaScript tokenizer/parser/interpreter、隔離Realm、限定DOM/Console API、実行制限、classic script loader
-- `engine/navigation.js`: HTML→DOM→CSS→Layout→Paintのナビゲーションパイプライン
+- `engine/navigation.js`: HTML→独自DOM→classic JS→CSS→Layout→Canvas Paintのナビゲーションパイプライン
 - `engine/events.js` / `engine/serializer.js` / `engine/diagnostics.js`: イベント基盤、DOMシリアライズ、診断情報
 
 ### JavaScriptエンジン

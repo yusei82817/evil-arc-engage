@@ -1,0 +1,1 @@
+(function(g){'use strict';const E=g.EAEEngine;function create(output){const send=(level,args)=>output(args.map(E.require('jsValues').string).join(' '),level);return Object.freeze({log:(...a)=>send('log',a),info:(...a)=>send('info',a),warn:(...a)=>send('warn',a),error:(...a)=>send('error',a),debug:(...a)=>send('debug',a)});}E.register('jsConsole',{create});})(window);

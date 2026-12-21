@@ -5,7 +5,7 @@ eae:"// EAE bytecode + WASM VM demo\nlet width = 12\nlet height = 8\nlet area = 
 c:"// C frontend is being built.\n#include <stdio.h>\nint main(void) {\n  printf(\"Hello, C!\\n\");\n  return 0;\n}",
 cpp:"// C++ frontend is being built.\n#include <iostream>\nint main() {\n  std::cout << \"Hello, C++!\\n\";\n  return 0;\n}",
 csharp:"// C# frontend is being built.\nusing System;\nclass Program { static void Main() { Console.WriteLine(\"Hello, C#!\"); } }",
-python:"print('Python frontend is being built')",
+python:"x = 4\ny = x * 3\nif y > 10:\n    print(y)",
 bash:"# Virtual Bash demo\necho Hello from Bash\npwd\nhelp",
 shell:"# Virtual Shell demo\necho Hello from Shell\nls /workspace\nhelp",
 rust:"// Rust frontend is being built.\nfn main() {\n    println!(\"Hello, Rust!\");\n}",

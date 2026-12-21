@@ -1,19 +1,24 @@
 # EVIL ARC ENGAGE
 
-外部ライブラリ・CDN・npm・外部ランタイムを使わない、HTML/CSS/JavaScript/WebAssemblyだけの開発プレイグラウンド。
+外部ライブラリ・CDN・npm・外部ランタイムを使用しない、HTML/CSS/JavaScript/WebAssemblyによる独自開発プレイグラウンド。
 
-## 構成
-- `index.html`: UI
-- `style.css`: UIデザイン
-- `action.js`: ユーザー操作
-- `function.js`: 共通関数・プレビュー
-- `script.js`: 起動・モジュール管理
-- `compiler.js`: EAE言語の字句解析・構文解析
-- `runtime.js`: EAEインタプリタ。算術演算はWASMコアへ委譲
-- `wasm_loader.js`: WASMロード・管理
-- `core/eae_core.wasm`: 自作算術実行コア
+## アーキテクチャ
+- `index.html` / `style.css`: IDE UI
+- `action.js`: UIイベント
+- `function.js`: エディタ・プレビュー・実行制御
+- `script.js`: 起動シーケンス
+- `lexer.js`: 字句解析（行・列情報つき）
+- `parser.js`: 再帰下降式パーサー
+- `bytecode.js`: EAE ASTからスタック型バイトコードへ変換
+- `memory.js`: 上限付きオペランドスタック・変数メモリ
+- `vm.js`: 命令フェッチ・デコード・実行
+- `debugger.js`: ステップ実行・ブレークポイント・トレース
+- `compiler.js`: コンパイラ統合窓口
+- `runtime.js`: VMとデバッガの統合窓口
+- `wasm_loader.js`: WebAssemblyロード・実行
+- `core/eae_core.wasm`: 算術演算コア
 
-## EAE言語（初期実装）
+## EAEサンプル
 ```
 let width = 12
 let height = 8
@@ -21,13 +26,17 @@ let area = width * height
 print(area)
 print((area + 4) / 2)
 ```
-演算子: `+`, `-`, `*`, `/`, `%`, 単項 `-`。整数演算。変数宣言は `let name = expression`、代入は `name = expression`、出力は `print(expression)`。
 
-## WASM
-起動時に `core/eae_core.wasm` をロードし、算術演算をWASM関数へ渡します。WASMファイルをアップロードするとエクスポート一覧を表示し、`main` または `_start` があれば実行します。
+対応: 整数、変数宣言、代入、print、単項 +/−、四則演算、剰余、括弧、行コメント。演算優先順位を解析し、スタック型バイトコードに変換してVMで実行します。四則演算と剰余の実計算はWASMコアに委譲します。
+
+## デバッグ
+「1ステップ」ボタンでVMを1命令ずつ進められます。コンソールにPC・命令番号・スタック使用量を表示します。
+
+## WASMモジュール
+起動時に自作WASMコアを読み込みます。下部のファイル入力から別のWASMモジュールをロードし、エクスポートを確認できます。現時点では汎用ABIアダプターや任意言語ランタイムは未実装です。
 
 ## 起動
-WebAssemblyの取得にはHTTP(S)配信が必要です。GitHub Pages等に配置してください。file://直開きではWASM取得が拒否される場合があります。
+GitHub PagesなどHTTP(S)で配信してください。file://直開きではWASMのfetchが失敗する場合があります。
 
-## 実装状況
-第1段階です。構文解析と文の実行制御はJavaScript、算術命令の計算はWASMコアが担当します。任意のC/Rust/Python/C#ソースを直接コンパイルする機能や、WASMバイナリ全体を解析・再コンパイルする機能はまだありません。次段階で独自バイトコードVM、メモリ管理、モジュールABI、デバッガを実装します。
+## 実装境界
+現段階でWASMが担当するのは算術演算コアです。字句解析・構文解析・バイトコード生成・VM制御はJavaScript実装です。次段階ではWASM内部へVM実行ループとメモリ管理を移し、独自ABI、モジュール検証、言語フロントエンド拡張を進めます。C/Rust/Python/C#の標準ランタイムを内蔵したわけではありません。

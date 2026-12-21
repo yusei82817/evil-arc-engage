@@ -5,7 +5,6 @@ function loadScript(src, callback) {
   document.body.appendChild(s);
 }
 
-// 読み込み順：function → wasm_loader → action → 起動
 loadScript('function.js', function(){
   loadScript('wasm_loader.js', function(){
     loadScript('action.js', function(){

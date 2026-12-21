@@ -1,0 +1,6 @@
+/* Bounded VM memory: separate operand stack and variable slots. */
+(function(g){"use strict";
+function create(options={}){const maxStack=options.maxStack||4096,maxVariables=options.maxVariables||1024;const stack=new Int32Array(maxStack),variables=new Int32Array(maxVariables),initialized=new Uint8Array(maxVariables);let sp=0;
+return{push(v){if(sp>=maxStack)throw RangeError("VM stack overflow");stack[sp++]=v|0;},pop(){if(sp<=0)throw RangeError("VM stack underflow");return stack[--sp];},peek(){if(!sp)throw RangeError("VM stack underflow");return stack[sp-1];},store(i,v){if(i<0||i>=maxVariables)throw RangeError("Variable memory limit exceeded");variables[i]=v|0;initialized[i]=1;},load(i){if(i<0||i>=maxVariables||!initialized[i])throw ReferenceError("Read from uninitialized variable slot "+i);return variables[i]|0;},get stackPointer(){return sp;},snapshot(){return{stack:Array.from(stack.slice(0,sp)),variables:Array.from(variables),initialized:Array.from(initialized)};}};}
+g.EAEMemory={create};
+})(window);

@@ -1,7 +1,7 @@
 /* In-memory virtual filesystem. Never accesses the user's real filesystem. */
 (function(g){"use strict";
 const files=new Map([["/workspace/main.eae","// EAE source workspace\nprint(1 + 2)"]]);
-function normalize(path){const parts=[];for(const p of String(path||"").replace(/\\\\/g,"/").split("/")){if(!p||p===".")continue;if(p===".."){if(parts.length)parts.pop();}else parts.push(p);}return "/"+parts.join("/");}
+function normalize(path){const parts=[];for(const p of String(path||"").replace(/\\/g,"/").split("/")){if(!p||p===".")continue;if(p===".."){if(parts.length)parts.pop();}else parts.push(p);}return "/"+parts.join("/");}
 function write(path,content){const p=normalize(path);files.set(p,String(content));return p;}
 function read(path){const p=normalize(path);if(!files.has(p))throw Error("VFS: file not found: "+p);return files.get(p);}
 function exists(path){return files.has(normalize(path));}

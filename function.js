@@ -2,13 +2,13 @@
 (function(g){"use strict";
 const defaults={
 eae:"// EAE bytecode + WASM VM demo\nlet width = 12\nlet height = 8\nlet area = width * height\nprint(area)\nprint((area + 4) / 2)",
-c:"// C frontend is being built.\n#include <stdio.h>\nint main(void) {\n  printf(\"Hello, C!\\n\");\n  return 0;\n}",
-cpp:"// C++ frontend is being built.\n#include <iostream>\nint main() {\n  std::cout << \"Hello, C++!\\n\";\n  return 0;\n}",
-csharp:"// C# frontend is being built.\nusing System;\nclass Program { static void Main() { Console.WriteLine(\"Hello, C#!\"); } }",
+c:"// Supported C subset\n#include <stdio.h>\nint main(void) {\n  int x = 4;\n  printf(\"C result: %d\\n\", x * 3);\n  return 0;\n}",
+cpp:"// Supported C++ subset\n#include <iostream>\nint main() {\n  int x = 4;\n  std::cout << x * 3 << std::endl;\n  return 0;\n}",
+csharp:"// Supported C# subset\nusing System;\nclass Program { static void Main() { int x = 4; Console.WriteLine(x * 3); } }",
 python:"x = 4\ny = x * 3\nif y > 10:\n    print(y)",
 bash:"# Virtual Bash demo\necho Hello from Bash\npwd\nhelp",
 shell:"# Virtual Shell demo\necho Hello from Shell\nls /workspace\nhelp",
-rust:"// Rust frontend is being built.\nfn main() {\n    println!(\"Hello, Rust!\");\n}",
+rust:"// Supported Rust subset\nfn main() {\n    let x: i32 = 4;\n    println!(\"{}\", x * 3);\n}",
 html:"<main><h1>Evil Arc Engage</h1><p>独自プレイグラウンドへようこそ。</p></main>",
 css:"body { font-family: system-ui; padding: 2rem; color: #182033; }\nh1 { color: #e72d83; }",
 js:"console.log('Hello from the isolated preview.');"

@@ -1,17 +1,1 @@
-function loadScript(src, callback) {
-  const s = document.createElement('script');
-  s.src = src;
-  s.onload = callback;
-  document.body.appendChild(s);
-}
-
-loadScript('function.js', function(){
-  loadScript('wasm_loader.js', function(){
-    loadScript('action.js', function(){
-      html.oninput = render;
-      css.oninput = render;
-      js.oninput = render;
-      render();
-    });
-  });
-});
+/* Bootstrap: all dependencies are local and loaded in index.html order. */(async function(){"use strict";const a=window.EAEApp;a.init();window.EAEActions.bind();try{await EAEWasm.loadCore("./core/eae_core.wasm");const s=a.byId("engine-status");s.textContent="WASM CORE: ONLINE";s.classList.add("ready");a.log("Native WebAssembly arithmetic core initialized.","success");a.log("EAE compiler and interpreter ready.");a.run();}catch(e){a.byId("engine-status").textContent="WASM CORE: OFFLINE";a.log("Core initialization failed: "+e.message,"error");}})();

@@ -1,0 +1,1 @@
+(function(g){'use strict';const E=g.EAEEngine;function locate(source,offset){const before=source.slice(0,Math.max(0,offset)),lines=before.split('\n');return{line:lines.length,column:lines[lines.length-1].length+1,offset};}E.register('jsSourceMap',{locate});})(window);

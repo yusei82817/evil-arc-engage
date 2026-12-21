@@ -1,0 +1,11 @@
+/* EAE stack VM. Arithmetic delegates to the native WebAssembly core. */
+(function(g){"use strict";
+const O=()=>g.EAEBytecode.OP;
+function create(program,options={}){if(!program||program.version!==1||!Array.isArray(program.code))throw TypeError("Invalid EAE bytecode");const memory=g.EAEMemory.create(options.memory);let pc=0,halted=false,steps=0,lastValue=0;const maxSteps=options.maxSteps||100000;
+function step(){if(halted)return{halted:true,pc,steps};if(steps++>=maxSteps)throw RangeError("Instruction limit exceeded");const ins=program.code[pc++],op=ins.op,ops=O();let a,b,result;
+switch(op){case ops.CONST:memory.push(program.constants[ins.arg]|0);break;case ops.LOAD:memory.push(memory.load(ins.arg));break;case ops.STORE:memory.store(ins.arg,memory.pop());break;case ops.ADD:b=memory.pop();a=memory.pop();result=EAEWasm.execute(1,a,b);memory.push(result);break;case ops.SUB:b=memory.pop();a=memory.pop();result=EAEWasm.execute(2,a,b);memory.push(result);break;case ops.MUL:b=memory.pop();a=memory.pop();result=EAEWasm.execute(3,a,b);memory.push(result);break;case ops.DIV:b=memory.pop();a=memory.pop();if(!b)throw RangeError("Division by zero");memory.push(EAEWasm.execute(4,a,b));break;case ops.MOD:b=memory.pop();a=memory.pop();if(!b)throw RangeError("Division by zero");memory.push(EAEWasm.execute(5,a,b));break;case ops.NEG:a=memory.pop();memory.push(EAEWasm.execute(2,0,a));break;case ops.POS:break;case ops.PRINT:lastValue=memory.pop();if(options.write)options.write(String(lastValue));break;case ops.POP:lastValue=memory.pop();break;case ops.HALT:halted=true;break;default:throw Error("Unknown opcode "+op);}
+if(options.onStep)options.onStep({instruction:ins,pc,steps,stackPointer:memory.stackPointer,halted});return{halted,pc,steps,instruction:ins,lastValue};}
+function run(){while(!halted)step();return{halted,pc,steps,value:lastValue,memory:memory.snapshot()};}
+return{step,run,get halted(){return halted;},get pc(){return pc;},get steps(){return steps;},get memory(){return memory;}};}
+g.EAEVM={create};
+})(window);

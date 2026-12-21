@@ -6,7 +6,7 @@ c:"// Supported C subset\n#include <stdio.h>\nint main(void) {\n  int x = 4;\n  
 cpp:"// Supported C++ subset\n#include <iostream>\nint main() {\n  int x = 4;\n  std::cout << x * 3 << std::endl;\n  return 0;\n}",
 csharp:"// Supported C# subset\nusing System;\nclass Program { static void Main() { int x = 4; Console.WriteLine(x * 3); } }",
 python:"x = 4\ny = x * 3\nif y > 10:\n    print(y)",
-bash:"# Virtual Bash demo\necho Hello from Bash\npwd\nhelp",
+bash:"# Virtual Bash demo\nGREETING=\"Hello from Bash\"\necho $GREETING\npwd\nhelp",
 shell:"# Virtual Shell demo\necho Hello from Shell\nls /workspace\nhelp",
 rust:"// Supported Rust subset\nfn main() {\n    let x: i32 = 4;\n    println!(\"{}\", x * 3);\n}",
 html:"<main><h1>Evil Arc Engage</h1><p>独自プレイグラウンドへようこそ。</p></main>",
